@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Chat Messages')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
+
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: header('Understanding Chat Messages', 'Visualizing SystemMessage, UserMessage, and AiMessage in LangChain4j', ${info})}"></header>
+
+        <main class="content">
+            <div class="grid grid-3 mb-2">
+                <div class="card">
+                    <span class="badge badge-primary mb-1">A. SystemMessage</span>
+                    <h2 class="card-title">Assistant Instructions</h2>
+                    <p class="card-subtitle">Defines the assistant's role, tone, boundaries, and rules before user messages are processed.</p>
+                    <pre class="code-block">SystemMessage.from(
+  "You are a helpful Java programming assistant. Explain technical concepts in simple English with practical examples."
+)</pre>
+                </div>
+
+                <div class="card">
+                    <span class="badge badge-success mb-1">B. UserMessage</span>
+                    <h2 class="card-title">User's Input</h2>
+                    <p class="card-subtitle">Contains the prompt or question entered by the user.</p>
+                    <pre class="code-block">UserMessage.from(
+  "What is LangChain4j?"
+)</pre>
+                </div>
+
+                <div class="card">
+                    <span class="badge badge-neutral mb-1">C. AiMessage</span>
+                    <h2 class="card-title">Gemini's Response</h2>
+                    <p class="card-subtitle">Contains the generated response returned inside LangChain4j's <code>ChatResponse</code>.</p>
+                    <pre class="code-block">AiMessage ai = chatResponse.aiMessage();
+String text = ai.text();</pre>
+                </div>
+            </div>
+
+            <div class="card mb-2">
+                <h2 class="card-title">Live Message Inspector</h2>
+                <p class="card-subtitle">Send a single-turn request to Gemini and inspect the exact <code>SystemMessage</code>, <code>UserMessage</code>, and <code>AiMessage</code> payload roles without exposing API keys or secrets.</p>
+
+                <div id="inspector-alert" class="alert hidden"></div>
+
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="insp-system">SystemMessage</label>
+                        <textarea id="insp-system" class="form-control" rows="3">You are a helpful Java programming assistant. Explain technical concepts in simple English with practical examples.</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="insp-user">UserMessage</label>
+                        <textarea id="insp-user" class="form-control" rows="3">What is LangChain4j?</textarea>
+                    </div>
+                </div>
+
+                <button type="button" id="inspect-run-btn" class="btn btn-primary mb-2">Send &amp; Inspect Message Flow</button>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th style="width:160px;">Message Type</th>
+                            <th style="width:110px;">Role</th>
+                            <th>Content</th>
+                        </tr>
+                        </thead>
+                        <tbody id="inspector-table-body">
+                        <tr>
+                            <td><code>SystemMessage</code></td>
+                            <td><span class="badge badge-primary">SYSTEM</span></td>
+                            <td>You are a helpful Java programming assistant. Explain technical concepts in simple English with practical examples.</td>
+                        </tr>
+                        <tr>
+                            <td><code>UserMessage</code></td>
+                            <td><span class="badge badge-success">USER</span></td>
+                            <td>What is LangChain4j?</td>
+                        </tr>
+                        <tr>
+                            <td><code>AiMessage</code></td>
+                            <td><span class="badge badge-neutral">AI</span></td>
+                            <td>LangChain4j is a Java library used to build AI-powered applications. (Example — click above to fetch live response from Gemini)</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">How Messages Flow Between Application and LLM</h3>
+                <p class="card-subtitle" style="margin-bottom:0;">
+                    1. Your Java service creates a <code>SystemMessage</code> and <code>UserMessage</code> &rarr;
+                    2. Packs them into a <code>ChatRequest</code> &rarr;
+                    3. <code>GoogleAiGeminiChatModel.chat(request)</code> sends them over HTTPS using the server-side <code>GEMINI_AI_KEY</code> &rarr;
+                    4. Gemini returns a <code>ChatResponse</code> wrapping an <code>AiMessage</code> and optional <code>TokenUsage</code>.
+                </p>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:src="@{/js/messages.js}"></script>
+</body>
+</html>
